@@ -1389,11 +1389,11 @@ int execute(void)
     if (b_test_enabled)
     {
         exit_code = scan_tests();
-        add_test_executables();
         if (exit_code == EXIT_FAILURE)
         {
             return exit_code;
         }
+        add_test_executables();
     }
     if (b_scan_deps_enabled)
     {
