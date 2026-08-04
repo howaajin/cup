@@ -27,7 +27,11 @@ if not exist build mkdir build
 
 REM ---- MSVC preferred ----
 where cl >nul 2>&1
-if %ERRORLEVEL% EQU 0 goto build_msvc
+if %ERRORLEVEL% EQU 0 (
+    goto build_msvc
+) else (
+    goto build_clang
+)
 
 set "VS_INSTALL_DIR="
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
