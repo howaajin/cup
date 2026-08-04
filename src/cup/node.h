@@ -93,7 +93,6 @@ struct Node
         };
         uint32_t type;
     };
-    uint32_t indegree;
     Node** dependencies;
     void (*prepare)(Node* node);
     void (*visit)(Node* node, Graph* graph, Executor* executor); // Run when visiting the DAG node
