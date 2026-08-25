@@ -1064,7 +1064,7 @@ Node* find_node(char const* name)
     return (Node*)hash_get(hash_name_to_node, name);
 }
 
-bool has_dependency(Node* node, Node* dependency)
+bool (has_dependency)(Node* node, Node* dependency)
 {
     return array_find(node->dependencies, array_pointer_compare, &dependency);
 }

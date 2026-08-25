@@ -206,7 +206,7 @@ Node* scan_deps_cmd_create(CCompileCmd* compile_cmd)
     compile_cmd->export_map = get_default_module_mapper();
     compile_cmd->import_map = get_default_module_mapper();
     Node* test_h = FILE("{test_src_dir}/cup/test.h");
-    if (has_dependency((Node*)cmd->compile_cmd, test_h))
+    if (has_dependency(cmd->compile_cmd, test_h))
     {
         node_add_dependency(node, test_h);
     }

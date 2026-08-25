@@ -244,3 +244,4 @@ Node* add_process_cmd_from_exe_node(Node* exe, char const* name, char const* fil
 #define CALLBACK_CMD(fn, ctx) add_thread_cmd(fn, ctx, __FILE__, __LINE__)
 #define CMD(cmdline) add_process_cmd(cmdline, __FILE__, __LINE__)
 #define CMD_FROM_EXE(node, name) add_process_cmd_from_exe_node(node, name, __FILE__, __LINE__)
+#define has_dependency(node, dependency) has_dependency((Node*)(node), dependency)
