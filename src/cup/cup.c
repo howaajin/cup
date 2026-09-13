@@ -552,47 +552,6 @@ static int determine_test_targets(void)
     return EXIT_SUCCESS;
 }
 
-static void remove_generated_files(Node* target, Set* set, Node* self)
-{
-    bool b_existed;
-    hash_insert_check(set, (uintptr_t)target, &b_existed);
-    if (b_existed)
-    {
-        return;
-    }
-    Node* dll = NULL;
-    if (b_dll_mode)
-    {
-        dll = DLL("{out_dir}/{self_name}");
-    }
-    if (target->node_type == NODE_TYPE_FILE && target != self)
-    {
-        if (target->build_cmd)
-        {
-            if (os_file_exists(target->path))
-            {
-                printf("Removing file: %s\n", target->path);
-                if (!b_dry_run)
-                {
-                    if (target == dll)
-                    {
-                        void c_toolchain_rename_to_old(char const* path);
-                        c_toolchain_rename_to_old(target->path);
-                    }
-                    else
-                    {
-                        os_remove_file(target->path);
-                    }
-                }
-            }
-        }
-    }
-    for (size_t j = 0; j != array_size(target->dependencies); j++)
-    {
-        remove_generated_files(target->dependencies[j], set, self);
-    }
-}
-
 static void clean(void)
 {
     Cache* cache = cache_load_readonly(allocator_temp(), fmt("{out_dir}/.cup_cache"));
