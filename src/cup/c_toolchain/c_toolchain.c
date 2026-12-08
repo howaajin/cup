@@ -32,8 +32,6 @@ ArchitectureType default_architecture_type = CURRENT_ARCHITECTURE;
 OptimizationType default_optimization_type;
 CLanguageStandard default_c_std;
 CppLanguageStandard default_cpp_std;
-char** build_script_search_directories;
-StringSet* build_scripts = NULL;
 char* msvc_show_include_prefix;
 char* g_zig_target = NULL;
 LinkerType linker_type = LINKER_UNSPECIFIED;
@@ -293,24 +291,6 @@ void set_msvc_show_include_prefix(char const* prefix)
 {
     array_resize(allocator_c(), msvc_show_include_prefix, 0);
     string_concat_c_str(allocator_c(), msvc_show_include_prefix, prefix);
-}
-
-void add_build_script(char const* path)
-{
-    if (build_scripts == NULL)
-    {
-        build_scripts = allocator_calloc(node_allocator, 1, sizeof(StringSet));
-        expect(build_scripts, "allocation failed");
-        build_scripts->allocator = node_allocator;
-    }
-    path = string_from_c_str(node_allocator, path);
-    hash_insert(build_scripts, path);
-}
-
-void add_build_script_search_directory(char const* directory)
-{
-    char* dir = string_from_c_str(allocator_c(), directory);
-    array_push(allocator_c(), build_script_search_directories, dir);
 }
 
 ToolchainType c_toolchain_select_toolchain_automatically();

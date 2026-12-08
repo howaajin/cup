@@ -48,6 +48,8 @@ char const* cup_h_dir = ".";
 char const* vscode_debugger_type = NULL;
 char const* init_cwd = NULL;
 Node** targets = NULL;
+char** build_script_search_directories = NULL;
+StringSet* build_scripts = NULL;
 Dylib* cup_dll = NULL;
 FnAfterPrepare* fn_after_prepare = NULL;
 
@@ -1033,9 +1035,26 @@ static int print_exe_entries(void)
     return 0;
 }
 
+void add_build_script(char const* path)
+{
+    if (build_scripts == NULL)
+    {
+        build_scripts = allocator_calloc(node_allocator, 1, sizeof(StringSet));
+        expect(build_scripts, "allocation failed");
+        build_scripts->allocator = node_allocator;
+    }
+    path = string_from_c_str(node_allocator, path);
+    hash_insert(build_scripts, path);
+}
+
+void add_build_script_search_directory(char const* directory)
+{
+    char* dir = string_from_c_str(allocator_c(), directory);
+    array_push(allocator_c(), build_script_search_directories, dir);
+}
+
 void collect_build_scripts(char const* directory, Allocator* allocator)
 {
-    extern StringSet* build_scripts;
     Allocator* temp_allocator = allocator_temp();
     Directory* d = directory_open(directory, temp_allocator);
     if (d)
