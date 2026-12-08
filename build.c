@@ -3,7 +3,7 @@
 
 bool b_enable_sanitizer = false;
 
-void setup_default_flags(void)
+ENTRY(setup_default_flags, PRIORITY_AFTER_PREPARE)
 {
     Node** nodes = get_all_nodes();
     size_t num_nodes = array_size(nodes);
@@ -65,6 +65,5 @@ int main(int argc, char** argv)
     add_build_script("src/cup/c_toolchain/build.c");
     add_build_script("tests/build.c");
     add_build_script("tests/cpp_module/build.c");
-    set_after_prepare_callback(setup_default_flags);
     return execute();
 }

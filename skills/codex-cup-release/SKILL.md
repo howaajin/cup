@@ -370,10 +370,10 @@ ENTRY(adjust_nodes, PRIORITY_AFTER_DEFAULT)
 }
 ```
 
-If all nodes need compile/link flag adjustments, prefer an `after_prepare` callback. Do not create new targets there; dependencies have already been determined.
+If all nodes need compile/link flag adjustments, use `PRIORITY_AFTER_PREPARE`. Do not create new targets there; dependencies have already been determined.
 
 ```c
-static void setup_flags(void)
+ENTRY(setup_flags, PRIORITY_AFTER_PREPARE)
 {
     Node** nodes = get_all_nodes();
     for (size_t i = 0; i != array_size(nodes); i++)
@@ -387,7 +387,6 @@ static void setup_flags(void)
 
 int main(int argc, char** argv)
 {
-    set_after_prepare_callback(setup_flags);
     return execute();
 }
 ```

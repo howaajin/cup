@@ -12,6 +12,7 @@
 #include "cup/node.h"
 #include "cup/var.h"
 
+#include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -192,7 +193,7 @@ extern void Entry_register_gen_build_c(void);
 extern ToolchainType c_toolchain_select_toolchain_automatically();
 extern int build_self(void);
 extern char const* get_src_file_dir(char const* path, Allocator* allocator);
-extern void invoke_entries(void);
+extern void invoke_entries(int begin_priority, int end_priority);
 int bootstrap(void)
 {
     entry_clean();
@@ -204,7 +205,7 @@ int bootstrap(void)
     Entry_register_build_cup_dll();
     set_self_build_toolchain(get_default_toolchain());
     set_default_toolchain(self_build_toolchain);
-    invoke_entries();
+    invoke_entries(INT_MIN, INT_MAX);
     for (size_t i = 0; i != array_size(nodes); i++)
     {
         node_ensure_prepared(nodes[i]);

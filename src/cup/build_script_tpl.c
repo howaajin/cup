@@ -1,9 +1,8 @@
 #include "cup.h"
 
-// set_after_prepare_callback(setup_default_flags);
-// The `setup_default_flags` function will be called after the prepare phase, at which point
+// The `setup_default_flags` entry runs after the prepare phase, at which point
 // the dependencies of all targets have been determined and no new targets will be generated.
-void setup_default_flags(void)
+ENTRY(setup_default_flags, PRIORITY_AFTER_PREPARE)
 {
     Node** nodes = get_all_nodes();
     size_t num_nodes = array_size(nodes);
@@ -49,6 +48,5 @@ int main(int argc, char** argv)
     {
         set_debug_info_enabled(false);
     }
-    set_after_prepare_callback(setup_default_flags);
     return execute();
 }

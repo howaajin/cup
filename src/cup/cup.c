@@ -52,8 +52,6 @@ static StringSet* source_directories = NULL;
 char** build_script_search_directories = NULL;
 StringSet* build_scripts = NULL;
 Dylib* cup_dll = NULL;
-FnAfterPrepare* fn_after_prepare = NULL;
-
 static LockFileContext* process_lock_ctx;
 size_t max_build_errors = 1;
 
@@ -391,11 +389,15 @@ void sort_entries(void)
     }
 }
 
-void invoke_entries()
+void invoke_entries(int begin_priority, int end_priority)
 {
     Entry* entries = entry_get_all();
     for (size_t i = 0; i != array_size(entries); i++)
     {
+        if (entries[i].priority < begin_priority || entries[i].priority > end_priority)
+        {
+            continue;
+        }
         allocator_reset_temp();
         char const* dir = get_src_file_dir(entries[i].file, allocator_temp());
         set_var("dir", dir);
@@ -913,11 +915,6 @@ void set_vscode_debugger_type(char const* type)
     vscode_debugger_type = type;
 }
 
-void set_after_prepare_callback(FnAfterPrepare* fn)
-{
-    fn_after_prepare = fn;
-}
-
 ENTRY(gen_vscode_launch_json)
 {
     Node* output = get_or_add_file(".vscode/launch.json");
@@ -1424,7 +1421,6 @@ static void init(void)
 int execute(void)
 {
     determine_toolchain();
-    sort_entries();
     char const* lock_path = fmt("{out_dir}/.cup_lock");
     process_lock_ctx = os_lock_file(lock_path, allocator_c(), false);
     if (b_clean)
@@ -1434,7 +1430,8 @@ int execute(void)
     }
     init_cache();
     compile_c_files_from_directories();
-    invoke_entries();
+    sort_entries();
+    invoke_entries(0, PRIORITY_AFTER_DEFAULT);
     int exit_code;
     if (b_test_enabled)
     {
@@ -1454,10 +1451,7 @@ int execute(void)
         }
     }
     prepare();
-    if (fn_after_prepare)
-    {
-        fn_after_prepare();
-    }
+    invoke_entries(PRIORITY_AFTER_PREPARE, INT_MAX);
     if (b_print_exe_entries)
     {
         return print_exe_entries();
