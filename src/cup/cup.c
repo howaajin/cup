@@ -48,6 +48,7 @@ char const* cup_h_dir = ".";
 char const* vscode_debugger_type = NULL;
 char const* init_cwd = NULL;
 Node** targets = NULL;
+static StringSet* source_directories = NULL;
 char** build_script_search_directories = NULL;
 StringSet* build_scripts = NULL;
 Dylib* cup_dll = NULL;
@@ -1098,6 +1099,76 @@ void set_cup_h_dir(char const* dir)
     cup_h_dir = dir;
 }
 
+void add_source_directory(char const* directory)
+{
+    if (source_directories == NULL)
+    {
+        source_directories = allocator_calloc(node_allocator, 1, sizeof(StringSet));
+        expect(source_directories, "allocation failed");
+        source_directories->allocator = node_allocator;
+    }
+    char* dir = string_from_c_str(node_allocator, directory);
+    hash_insert(source_directories, dir);
+    add_build_script_search_directory(dir);
+}
+
+static bool is_c_source_file_name(char const* name, Allocator* allocator)
+{
+    char* ext = string_from_c_str(allocator, path_extension(name));
+    string_tolower(ext);
+    return string_equal(ext, ".c");
+}
+
+static void compile_c_files_in_directory(char const* directory, Allocator* allocator)
+{
+    Directory* d = directory_open(directory, allocator);
+    if (!d)
+    {
+        return;
+    }
+    while (true)
+    {
+        DirectoryEntry* entry = directory_read(d);
+        if (!entry)
+        {
+            directory_close(d);
+            break;
+        }
+        if (string_equal(entry->name, ".") || string_equal(entry->name, ".."))
+        {
+            continue;
+        }
+        char const* path = string_from_print(allocator, "%s/%s", directory, entry->name);
+        if (entry->is_directory)
+        {
+            compile_c_files_in_directory(path, allocator);
+        }
+        else if (!string_equal(entry->name, "build.c") && is_c_source_file_name(entry->name, allocator))
+        {
+            Node* src = SRC(path);
+            Node* obj = OBJ(src);
+            if (obj->build_cmd == NULL)
+            {
+                CC(src, obj);
+            }
+        }
+    }
+}
+
+static void compile_c_files_from_directories(void)
+{
+    if (source_directories == NULL)
+    {
+        return;
+    }
+    Allocator* allocator = allocator_create_tiny(4096, 4096 * 64);
+    for (uint32_t i = source_directories->begin; i != source_directories->end; i = hash_next(source_directories, i))
+    {
+        compile_c_files_in_directory(hash_key(source_directories, i), allocator);
+    }
+    allocator_destroy(allocator);
+}
+
 void set_node_default_excluded(bool b_default_excluded)
 {
     b_node_default_excluded = b_default_excluded;
@@ -1362,6 +1433,7 @@ int execute(void)
         return 0;
     }
     init_cache();
+    compile_c_files_from_directories();
     invoke_entries();
     int exit_code;
     if (b_test_enabled)

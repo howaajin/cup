@@ -28,6 +28,8 @@ void set_content_hash_enabled(bool b_enabled);
 ArchitectureType get_self_build_arch(void);
 Node* add_copy_cmd(Node* input, Node* output, char const* file, int line);
 
+void add_source_directory(char const* directory);
+
 int execute(void);
 void restart(void);
 
