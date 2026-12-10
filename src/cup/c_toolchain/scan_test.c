@@ -89,7 +89,7 @@ Node* scan_test_cmd_create(CCompileCmd* compile_cmd)
         CacheRecordTestExe* test_record = cache_find_test_exe(cache, cmd->src->path);
         if (test_record)
         {
-            cmd->src->test_entries = (char const**)test_record->entries;
+            cmd->src->test_entries = (char const**)utilities_copy_string_array(node_allocator, (char const**)test_record->entries);
         }
     }
     return node;
