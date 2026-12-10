@@ -21,6 +21,7 @@
 #include "cup/node.c"
 #include "cup/test_finder.c"
 #include "cup/var.c"
+#include "cup/zed.c"
 
 #include "cup/c_toolchain/ar_cmd.c"
 #include "cup/c_toolchain/c_compile_cmd.c"

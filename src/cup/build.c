@@ -133,6 +133,7 @@ char const* cup_common_sources[] = {
     "{dir}/node.c",
     "{dir}/test_finder.c",
     "{dir}/fmt.c",
+    "{dir}/zed.c",
 };
 
 ENTRY(build_cup_lib)
@@ -274,6 +275,13 @@ ENTRY(build_platform_executor)
 ENTRY(build_vs)
 {
     Node* src = SRC("{dir}/vs.c");
+    Node* obj = OBJ(src);
+    CC(src, obj);
+}
+
+ENTRY(build_zed_c)
+{
+    Node* src = SRC("{dir}/zed.c");
     Node* obj = OBJ(src);
     CC(src, obj);
 }

@@ -25,7 +25,8 @@ void set_node_default_excluded(bool b_default_excluded);
 void set_content_hash_enabled(bool b_enabled);
 ArchitectureType get_self_build_arch(void);
 Node* add_copy_cmd(Node* input, Node* output, char const* file, int line);
-
+void set_generate_zed_files_enabled(bool enabled);
+void set_zed_debugger_adapter(char const* adapter);
 void add_source_directory(char const* directory);
 
 int execute(void);
